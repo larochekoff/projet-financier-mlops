@@ -10,6 +10,9 @@ function load-dotenv {
     done < <(grep -v '^#' "$THIS_DIR/.env" | grep -v '^$')
   fi
 }
+function install {
+    uv sync
+}
 
 function clean {
   rm -rf "$THIS_DIR/dist" "$THIS_DIR/build"
