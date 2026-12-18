@@ -7,6 +7,22 @@ on:
  workflow_dispatch:
 
 jobs:
+  check-version-txt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Generate version.txt from pyproject.toml
+        run: |
+          VERSION=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          echo "v${VERSION}" > version.txt
+          cat version.txt
+      - name: Tag with the release version
+        run: |
+          TAG=$(cat version.txt)
+          git tag -a "$TAG" -m "Release $TAG"
   build-test-and-publish:
     runs-on: ubuntu-latest
     steps:
@@ -15,7 +31,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: tag with the release version
+        run: |
+             git tag some-tag  # 0.0.0
+
+             - name: Install dependencies
       - name: Install uv and publish to TestPyPI
+       # if it's a publish event to the main branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
           export PATH="$HOME/.local/bin:$PATH"
@@ -25,7 +48,100 @@ jobs:
         env:
           TEST_PYPI_TOKEN: ${{ secrets.TEST_PYPI_TOKEN }}
 
+      - name: publish to Prod pypi
+      # if it's a publish event to the main branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: | 
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          /bin/bash run.sh install
+          /bin/bash run.sh build
+          /bin/bash run.sh publish:prod
+          
+          env:
+            PROD_PYPI_TOKEN: ${{ secrets.PROD_PYPI_TOKEN }} 
 
+
+      - name: tag release version
+      # if it's a publish event to the main branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: | 
+          git tag some-tag  # 0.0.0
+          git push origin some-tag
+          
+  lint-format-and-static-code-checks:
+      runs-on: ubuntu-latest
+      steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install uv and run lint checks
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          /bin/bash run.sh install
+          /bin/bash -x run.sh lint:ci
+
+  build-wheel-and-sdist:
+      runs-on: ubuntu-latest
+      steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install uv and build package
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          /bin/bash run.sh install
+          /bin/bash -x run.sh build
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheel-and-sdist
+          path: ./dist/*
+
+  publish:
+    needs:
+      - build-wheel-and-sdist
+      - lint-format-and-static-code-checks
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Download wheel and sdist
+        uses: actions/download-artifact@v4
+        with:
+          name: wheel-and-sdist
+          path: ./dist/
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          /bin/bash run.sh install
+      - name: Publish to TestPyPI
+        run: |
+          /bin/bash -x run.sh publish:test
+        env:
+          TEST_PYPI_TOKEN: ${{ secrets.TEST_PYPI_TOKEN }}
+      - name: Publish to Prod PyPI
+        run: |
+          /bin/bash -x run.sh publish:prod
+        env:
+          PROD_PYPI_TOKEN: ${{ secrets.PROD_PYPI_TOKEN }}
+      - name: Push tags
+        run: |
+          git push origin --tags        
 
   dump_contexts_to_log:
     runs-on: ubuntu-latest
@@ -47,3 +163,5 @@ jobs:
         run: echo "${{ toJson(secrets) }}"
       - name: Dump vars
         run: echo "${{ toJson(vars) }}"
+
+  
