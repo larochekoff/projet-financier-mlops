@@ -1,13 +1,13 @@
 name: Publish to TestPyPI
-
+permissions:
+  contents: write
 on:
  push:
   branches:
   - main
  workflow_dispatch:
-
-jobs:
-  check-version-txt:
+ jobs:
+    check-version-txt:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -25,7 +25,7 @@ jobs:
           git config user.email "nguessanalealarochekoffi@gmail.com"
           TAG=$(cat version.txt)
           git tag -a "$TAG" -m "Release $TAG"
-  build-test-and-publish:
+ build-test-and-publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -74,7 +74,7 @@ jobs:
           git tag some-tag  # 0.0.0
           git push origin some-tag
           
-  lint-format-and-static-code-checks:
+ lint-format-and-static-code-checks:
       runs-on: ubuntu-latest
       steps:
       - name: Checkout code
@@ -90,7 +90,7 @@ jobs:
           /bin/bash run.sh install
           /bin/bash -x run.sh lint:ci
 
-  build-wheel-and-sdist:
+ build-wheel-and-sdist:
       runs-on: ubuntu-latest
       steps:
       - name: Checkout code
@@ -111,7 +111,7 @@ jobs:
           name: wheel-and-sdist
           path: ./dist/*
 
-  publish:
+ publish:
     needs:
       - build-wheel-and-sdist
       - lint-format-and-static-code-checks
@@ -146,27 +146,26 @@ jobs:
           PROD_PYPI_TOKEN: ${{ secrets.PROD_PYPI_TOKEN }}
       - name: Push tags
         run: |
-          git push origin --tags        
-
-  dump_contexts_to_log:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Dump GitHub context
-        id: github_context_step
-        run: echo "${{ toJson(github) }}"
-      - name: Dump job context
-        run: echo "${{ toJson(job) }}"
-      - name: Dump steps context
-        run: echo "${{ toJson(steps) }}"
-      - name: Dump runner context
-        run: echo "${{ toJson(runner) }}"
-      - name: Dump strategy context
-        run: echo "${{ toJson(strategy) }}"
-      - name: Dump matrix context
-        run: echo "${{ toJson(matrix) }}"
-      - name: Dump secrets
-        run: echo "${{ toJson(secrets) }}"
-      - name: Dump vars
-        run: echo "${{ toJson(vars) }}"
-
+          git push origin --tags 
+dump_contexts_to_log:
+   runs-on: ubuntu-latest
+   steps:         
+     - name: Dump GitHub context
+       id: github_context_step
+       run: echo "${{ toJson(github) }}"
+     - name: Dump job context
+       run: echo "${{ toJson(job) }}"
+     - name: Dump steps context
+       run: echo "${{ toJson(steps) }}"
+     - name: Dump runner context
+       run: echo "${{ toJson(runner) }}"
+     - name: Dump strategy context
+       run: echo "${{ toJson(strategy) }}"
+     - name: Dump matrix context
+       run: echo "${{ toJson(matrix) }}"
+     - name: Dump secrets
+       run: echo "${{ toJson(secrets) }}"
+     - name: Dump vars
+      run: echo "${{ toJson(vars) }}"
+      
   
