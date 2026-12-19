@@ -21,6 +21,8 @@ jobs:
           cat version.txt
       - name: Tag with the release version
         run: |
+          git config user.name "larochekoff"
+          git config user.email "nguessanalealarochekoffi@gmail.com"
           TAG=$(cat version.txt)
           git tag -a "$TAG" -m "Release $TAG"
   build-test-and-publish:
