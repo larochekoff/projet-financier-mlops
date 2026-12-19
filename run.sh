@@ -73,4 +73,12 @@ function default {
   release:test
 }
 
+
+function lint:ci {
+  uv run ruff check .
+  uv run ruff format --check .
+}
+
+
 "${@:-default}"
+
