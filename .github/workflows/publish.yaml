@@ -65,7 +65,9 @@ jobs:
       - name: tag release version
       # if it's a publish event to the main branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: | 
+        run: |
+          git config user.name "larochekoff"
+          git config user.email "nguessanalealarochekoffi@gmail.com"
           git tag some-tag  # 0.0.0
           git push origin some-tag
           
