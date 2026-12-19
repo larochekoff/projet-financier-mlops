@@ -35,9 +35,10 @@ jobs:
           python-version: '3.13'
       - name: tag with the release version
         run: |
+             git config user.name "larochekoff"
+             git config user.email "nguessanalealarochekoffi@gmail.com"
              git tag some-tag  # 0.0.0
-
-             - name: Install dependencies
+             git push origin some-tag
       - name: Install uv and publish to TestPyPI
        # if it's a publish event to the main branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
