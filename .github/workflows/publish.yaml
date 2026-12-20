@@ -54,15 +54,15 @@ on:
       - name: publish to Prod pypi
       # if it's a publish event to the main branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: | 
+        run: |
           curl -LsSf https://astral.sh/uv/install.sh | sh
           export PATH="$HOME/.local/bin:$PATH"
           /bin/bash run.sh install
           /bin/bash run.sh build
           /bin/bash run.sh publish:prod
-          
+
           env:
-            PROD_PYPI_TOKEN: ${{ secrets.PROD_PYPI_TOKEN }} 
+            PROD_PYPI_TOKEN: ${{ secrets.PROD_PYPI_TOKEN }}
 
 
       - name: tag release version
@@ -73,7 +73,7 @@ on:
           git config user.email "nguessanalealarochekoffi@gmail.com"
           git tag some-tag  # 0.0.0
           git push origin some-tag
-          
+
  lint-format-and-static-code-checks:
       runs-on: ubuntu-latest
       steps:
@@ -146,10 +146,10 @@ on:
           PROD_PYPI_TOKEN: ${{ secrets.PROD_PYPI_TOKEN }}
       - name: Push tags
         run: |
-          git push origin --tags 
+          git push origin --tags
 dump_contexts_to_log:
    runs-on: ubuntu-latest
-   steps:         
+   steps:
      - name: Dump GitHub context
        id: github_context_step
        run: echo "${{ toJson(github) }}"
@@ -166,6 +166,6 @@ dump_contexts_to_log:
      - name: Dump secrets
        run: echo "${{ toJson(secrets) }}"
      - name: Dump vars
-      run: echo "${{ toJson(vars) }}"
-      
-  
+       run: echo "${{ toJson(vars) }}"
+
+
