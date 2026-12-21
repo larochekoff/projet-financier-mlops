@@ -41,12 +41,11 @@ function publish:test {
 }
 
 function publish:prod {
-  load-dotenv
-  uv run --with twine twine upload "$THIS_DIR/dist/*" \
-    --repository pypi \
-    --username __token__ \
-    --password "$PROD_PYPI_TOKEN" \
-    --verbose
+    load-dotenv
+    uv run --with twine twine upload "$THIS_DIR/dist/*" \
+        --repository pypi \
+        --username __token__ \
+        --password "${PROD_PYPI_TOKEN:-$TWINE_PASSWORD}"
 }
 
 function publish {
