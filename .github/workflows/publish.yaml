@@ -146,7 +146,7 @@ jobs:
           PROD_PYPI_TOKEN: ${{ secrets.PROD_PYPI_TOKEN }}
       - name: Push tags
         run: |
-          git push origin --tags
+          git push origin --tags --force
   dump_contexts_to_log:
      runs-on: ubuntu-latest
      steps:
