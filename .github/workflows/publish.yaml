@@ -70,9 +70,15 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           git config user.name "larochekoff"
-          git config user.email "nguessanalealarochekoffi@gmail.com"
-          git tag some-tag  # 0.0.0
-          git push origin some-tag
+          git config user.email "nguessanalealarochekoff@gmail.com"
+          VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          TAG="v${VERSION}"
+          if git rev-parse "$TAG" >/dev/null 2>&1 || git ls-remote --tags origin "refs/tags/$TAG" | grep -q "$TAG"; then
+            echo "Tag $TAG already exists, skipping tag push."
+          else
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
 
   lint-format-and-static-code-checks:
       runs-on: ubuntu-latest
@@ -147,25 +153,5 @@ jobs:
       - name: Push tags
         run: |
           git push origin --tags --force
-  dump_contexts_to_log:
-     runs-on: ubuntu-latest
-     steps:
-       - name: Dump GitHub context
-         id: github_context_step
-         run: echo "${{ toJson(github) }}"
-       - name: Dump job context
-         run: echo "${{ toJson(job) }}"
-       - name: Dump steps context
-         run: echo "${{ toJson(steps) }}"
-       - name: Dump runner context
-         run: echo "${{ toJson(runner) }}"
-       - name: Dump strategy context
-         run: echo "${{ toJson(strategy) }}"
-       - name: Dump matrix context
-         run: echo "${{ toJson(matrix) }}"
-       - name: Dump secrets
-         run: echo "${{ toJson(secrets) }}"
-       - name: Dump vars
-         run: echo "${{ toJson(vars) }}"
-
+  
 
