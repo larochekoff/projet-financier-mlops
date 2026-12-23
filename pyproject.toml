@@ -10,6 +10,7 @@ requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.168.3",
     "fpdf2>=2.9.0",
+    "kedro>=1.9.0",
     "lightgbm>=4.7.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
@@ -40,3 +41,12 @@ dev = [
     "ruff>=0.17.7",
     "twine>=7.0.0",
 ]
+
+[tool.kedro]
+package_name = "projet_financier"
+project_name = "Projet Financier"
+kedro_init_version = "1.9.0"
+source_dir = "src"
+
+[tool.kedro_telemetry]
+project_id = "0e4ef201d4f64592a6e8d8c1164af2ba"
